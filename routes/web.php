@@ -2,14 +2,66 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReleveForageController;
+use App\Http\Controllers\MouvementMineraiController;
+
+Route::middleware(['auth', 'permission:transports.view'])->group(function () {
+    Route::get('/mouvements-minerai', [MouvementMineraiController::class, 'index'])
+        ->name('mouvements-minerai.index');
+    Route::get('/mouvements-minerai/{mouvementMinerai}/bon-pdf', [MouvementMineraiController::class, 'telechargerBonPdf'])
+        ->name('mouvements-minerai.bon-pdf');
+
+    Route::middleware('permission:transports.manage')->group(function () {
+        Route::get('/mouvements-minerai/create', [MouvementMineraiController::class, 'create'])
+            ->name('mouvements-minerai.create');
+        Route::post('/mouvements-minerai', [MouvementMineraiController::class, 'store'])
+            ->name('mouvements-minerai.store');
+        Route::get('/mouvements-minerai/{mouvementMinerai}/edit', [MouvementMineraiController::class, 'edit'])
+            ->name('mouvements-minerai.edit');
+        Route::put('/mouvements-minerai/{mouvementMinerai}', [MouvementMineraiController::class, 'update'])
+            ->name('mouvements-minerai.update');
+        Route::delete('/mouvements-minerai/{mouvementMinerai}', [MouvementMineraiController::class, 'destroy'])
+            ->name('mouvements-minerai.destroy');
+    });
+});
+
+Route::middleware(['auth', 'permission:releves.view'])->group(function () {
+    Route::get('/releves/export-csv', [ReleveForageController::class, 'exportCsv'])->name('releves.export');
+    Route::get('/releves', [ReleveForageController::class, 'index'])->name('releves.index');
+
+    Route::middleware('permission:releves.create')->group(function () {
+        Route::get('/releves/create', [ReleveForageController::class, 'create'])->name('releves.create');
+        Route::post('/releves', [ReleveForageController::class, 'store'])->name('releves.store');
+        Route::post('/releves/{releve}/mesures', [ReleveForageController::class, 'storeMesure'])->name('releves.mesures.store');
+    });
+
+    Route::get('/releves/{releve}', [ReleveForageController::class, 'show'])->name('releves.show');
+
+    Route::middleware('permission:releves.edit')->group(function () {
+        Route::get('/releves/{releve}/edit', [ReleveForageController::class, 'edit'])->name('releves.edit');
+        Route::put('/releves/{releve}', [ReleveForageController::class, 'update'])->name('releves.update');
+    });
+
+    Route::delete('/releves/{releve}', [ReleveForageController::class, 'destroy'])
+        ->middleware('permission:releves.delete')
+        ->name('releves.destroy');
+});
+Route::middleware(['auth', 'role:Administrateur|Chef de service'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('users', UserController::class);
+    });
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
