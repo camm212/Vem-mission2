@@ -1,47 +1,76 @@
 <x-guest-layout>
-    <!-- Session Status -->
+    <!-- Statut de session -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+
+    <div class="mb-5">
+        <h1 style="color: #431407;" class="text-xl font-bold">Connexion</h1>
+        <p class="text-xs text-gray-500 mt-1">
+            Identifiez-vous pour accéder au tableau de bord et aux relevés de forage.
+        </p>
+    </div>
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
+        <!-- Adresse e-mail -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <label for="email" style="color: #431407;" class="block font-semibold text-sm mb-1">
+                Adresse e-mail
+            </label>
+            <input id="email"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   required
+                   autofocus
+                   autocomplete="username"
+                   style="border-color: #fed7aa;"
+                   class="block w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Password -->
+        <!-- Mot de passe -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
+            <label for="password" style="color: #431407;" class="block font-semibold text-sm mb-1">
+                Mot de passe
+            </label>
+            <input id="password"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="current-password"
+                   style="border-color: #fed7aa;"
+                   class="block w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <!-- Se souvenir de moi & Mot de passe oublié -->
+        <div class="flex items-center justify-between mt-4">
+            <label for="remember_me" class="inline-flex items-center cursor-pointer">
+                <input id="remember_me"
+                       type="checkbox"
+                       name="remember"
+                       style="accent-color: #c2410c;"
+                       class="rounded border-orange-300 shadow-sm">
+                <span class="ms-2 text-xs text-gray-600">Se souvenir de moi</span>
             </label>
-        </div>
 
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <a href="{{ route('password.request') }}"
+                   style="color: #c2410c;"
+                   class="text-xs font-medium hover:underline">
+                    Mot de passe oublié ?
                 </a>
             @endif
+        </div>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+        <!-- Bouton de connexion -->
+        <div class="mt-6">
+            <button type="submit"
+                    style="background-color: #c2410c; color: #ffffff;"
+                    class="w-full py-2.5 px-4 rounded-md font-semibold text-sm shadow-sm hover:opacity-90 transition cursor-pointer">
+                Se connecter
+            </button>
         </div>
     </form>
 </x-guest-layout>

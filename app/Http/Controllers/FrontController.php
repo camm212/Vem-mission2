@@ -109,4 +109,8 @@ class FrontController extends Controller
             ->route('front.contact')
             ->with('success', 'Votre message a bien été enregistré. Nos services vous répondrons prochainement.');
     }
+    public function partenaires()
+    {
+        return view('front.partenaires');
+    }
 }

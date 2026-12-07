@@ -102,15 +102,16 @@
 <body class="flex flex-col min-h-screen antialiased">
 
 <header style="background-color: var(--corail-950); border-color: var(--corail-900);" class="text-white border-b sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {{-- Logo / Nom --}}
-        <a href="{{ route('front.home') }}" class="flex items-center gap-2.5 shrink-0">
+        <a href="{{ route('front.home') }}" class="flex items-center gap-2 shrink-0">
             <span style="background-color: var(--corail-saumon);" class="text-stone-950 font-bold px-2.5 py-1 rounded text-xs sm:text-sm tracking-wider">VEM</span>
-            <span class="font-semibold text-xs sm:text-sm lg:text-base tracking-tight whitespace-nowrap">Vercorium Extraction & Modélisation</span>
+            <span class="font-semibold text-sm tracking-tight whitespace-nowrap xl:hidden">Vercorium</span>
+            <span class="hidden xl:inline font-semibold text-base tracking-tight whitespace-nowrap">Vercorium Extraction & Modélisation</span>
         </a>
 
         {{-- Navigation principale --}}
-        <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-sm">
+        <nav class="hidden md:flex items-center gap-3 lg:gap-5 text-xs lg:text-sm">
             <a href="{{ route('front.home') }}"
                style="{{ request()->routeIs('front.home') ? 'color: var(--corail-saumon-clair); border-color: var(--corail-saumon);' : '' }}"
                class="hover:opacity-90 whitespace-nowrap {{ request()->routeIs('front.home') ? 'font-semibold border-b-2 py-5' : 'text-orange-100' }}">
@@ -125,6 +126,11 @@
                style="{{ request()->routeIs('front.equipe') ? 'color: var(--corail-saumon-clair); border-color: var(--corail-saumon);' : '' }}"
                class="hover:opacity-90 whitespace-nowrap {{ request()->routeIs('front.equipe') ? 'font-semibold border-b-2 py-5' : 'text-orange-100' }}">
                 L'équipe
+            </a>
+            <a href="{{ route('front.partenaires') }}"
+               style="{{ request()->routeIs('front.partenaires*') ? 'color: var(--corail-saumon-clair); border-color: var(--corail-saumon);' : '' }}"
+               class="hover:opacity-90 whitespace-nowrap {{ request()->routeIs('front.partenaires*') ? 'font-semibold border-b-2 py-5' : 'text-orange-100' }}">
+                Partenaires
             </a>
             <a href="{{ route('front.actualites') }}"
                style="{{ request()->routeIs('front.actualites*') ? 'color: var(--corail-saumon-clair); border-color: var(--corail-saumon);' : '' }}"
@@ -148,13 +154,13 @@
             @auth
                 <a href="{{ route('dashboard') }}"
                    style="background-color: var(--corail-saumon);"
-                   class="hover:opacity-95 text-stone-950 px-3.5 py-2 rounded text-xs sm:text-sm font-semibold whitespace-nowrap">
+                   class="hover:opacity-95 text-stone-950 px-3 py-1.5 rounded text-xs sm:text-sm font-semibold whitespace-nowrap">
                     Espace interne
                 </a>
             @else
                 <a href="{{ route('login') }}"
                    style="border-color: var(--corail-saumon-clair);"
-                   class="border hover:bg-white/10 text-white px-3.5 py-2 rounded text-xs sm:text-sm whitespace-nowrap">
+                   class="border hover:bg-white/10 text-white px-3 py-1.5 rounded text-xs sm:text-sm whitespace-nowrap">
                     Connexion
                 </a>
             @endauth
@@ -170,6 +176,7 @@
         <a href="{{ route('front.home') }}" class="block py-1.5 text-orange-50 hover:text-white">Accueil</a>
         <a href="{{ route('front.sites') }}" class="block py-1.5 text-orange-50 hover:text-white">Nos sites</a>
         <a href="{{ route('front.equipe') }}" class="block py-1.5 text-orange-50 hover:text-white">L'équipe</a>
+        <a href="{{ route('front.partenaires') }}" class="block py-1.5 text-orange-50 hover:text-white">Partenaires</a>
         <a href="{{ route('front.actualites') }}" class="block py-1.5 text-orange-50 hover:text-white">Actualités</a>
         <a href="{{ route('front.rapports') }}" class="block py-1.5 text-orange-50 hover:text-white">Rapports</a>
         <a href="{{ route('front.contact') }}" class="block py-1.5 text-orange-50 hover:text-white">Contact</a>
@@ -200,6 +207,7 @@
             <ul style="color: var(--corail-saumon-clair);" class="text-xs space-y-1.5">
                 <li><a href="{{ route('front.sites') }}" class="hover:text-white">Nos trois implantations (Valence, Vercors, Grenoble)</a></li>
                 <li><a href="{{ route('front.equipe') }}" class="hover:text-white">Présentation de l'équipe</a></li>
+                <li><a href="{{ route('front.partenaires') }}" class="hover:text-white">Nos partenaires scientifiques et industriels</a></li>
                 <li><a href="{{ route('front.rapports') }}" class="hover:text-white">Rapports environnementaux</a></li>
                 <li><a href="{{ route('front.contact') }}" class="hover:text-white">Contact et partenariats</a></li>
             </ul>

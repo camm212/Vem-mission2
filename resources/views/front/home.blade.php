@@ -26,35 +26,17 @@
                     'texte' => 'Chaque lot extrait est tracé et instrumenté pour mesurer vibrations, température et humidité.',
                 ],
                 [
-        'image' => asset('images/accueil/extraction-1.jpg'),
-        'tag' => 'Site pilote du Vercors',
-        'titre' => 'Forage exploratoire en milieu alpin',
-        'texte' => 'Campagnes de prélèvement pilotées sous surveillance géotechnique et environnementale continue.',
-    ],
-    [
-        'image' => asset('images/accueil/extraction-2.jpg'),
-        'tag' => 'Caractérisation minérale',
-        'titre' => 'Extraction de carottes de vercorium',
-        'texte' => 'Identification des veines cristallines de vercorium avant acheminement sécurisé vers Grenoble.',
-    ],
-    [
-        'image' => asset('images/accueil/extraction-3.jpg'),
-        'tag' => 'Logistique & Télémétrie',
-        'titre' => 'Conditionnement et capteurs IoT',
-        'texte' => 'Chaque lot extrait est tracé et instrumenté pour mesurer vibrations, température et humidité.',
-    ],
-    [
-        'image' => asset('images/accueil/extraction-4.jpg'),
-        'tag' => 'Suivi terrain',
-        'titre' => 'Contrôle des capteurs en temps réel',
-        'texte' => 'Vérification continue des mesures de forage et des paramètres environnementaux sur le massif.',
-    ],
-    [
-        'image' => asset('images/accueil/extraction-5.jpg'),
-        'tag' => 'Chaîne logistique',
-        'titre' => 'Transport sécurisé des échantillons',
-        'texte' => 'Acheminement des lots étiquetés depuis le site pilote vers les partenaires et laboratoires.',
-    ],
+                    'image' => asset('images/accueil/extraction-4.jpg'),
+                    'tag' => 'Suivi terrain',
+                    'titre' => 'Contrôle des capteurs en temps réel',
+                    'texte' => 'Vérification continue des mesures de forage et des paramètres environnementaux sur le massif.',
+                ],
+                [
+                    'image' => asset('images/accueil/extraction-5.jpg'),
+                    'tag' => 'Chaîne logistique',
+                    'titre' => 'Transport sécurisé des échantillons',
+                    'texte' => 'Acheminement des lots étiquetés depuis le site pilote vers les partenaires et laboratoires.',
+                ],
             ];
         @endphp
 
@@ -73,8 +55,8 @@
                     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
                         <div style="background-color: rgba(67, 20, 7, 0.62);"
                              class="max-w-xl backdrop-blur-[2px] p-6 sm:p-7 rounded-xl border border-white/20">
-                            <span style="background-color: #ff7f6a;"
-                                  class="inline-block text-stone-950 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded mb-3">
+                            <span style="background-color: #ff7f6a; color: #431407;"
+                                  class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded mb-3">
                                 {{ $slide['tag'] }}
                             </span>
                             <h1 class="text-2xl sm:text-4xl font-bold text-white leading-tight">{{ $slide['titre'] }}</h1>
@@ -82,12 +64,13 @@
 
                             <div class="mt-6 flex flex-wrap gap-3">
                                 <a href="{{ route('front.sites') }}"
-                                   class="bg-white text-stone-950 hover:bg-orange-50 px-5 py-2.5 rounded font-semibold text-sm">
+                                   style="background-color: #ffffff; color: #431407;"
+                                   class="hover:bg-orange-50 px-5 py-2.5 rounded font-semibold text-sm">
                                     Découvrir nos sites
                                 </a>
                                 <a href="{{ route('front.rapports') }}"
-                                   style="background-color: rgba(234, 88, 12, 0.85);"
-                                   class="hover:opacity-90 border border-white/30 text-white px-5 py-2.5 rounded font-medium text-sm">
+                                   style="background-color: rgba(234, 88, 12, 0.85); color: #ffffff;"
+                                   class="hover:opacity-90 border border-white/30 px-5 py-2.5 rounded font-medium text-sm">
                                     Rapports environnementaux
                                 </a>
                             </div>
@@ -211,8 +194,8 @@
                     </ul>
                     <div class="pt-3">
                         <a href="{{ route('front.equipe') }}"
-                           style="background-color: #c2410c;"
-                           class="inline-block hover:opacity-90 text-white px-5 py-2.5 rounded text-sm font-semibold">
+                           style="background-color: #c2410c; color: #ffffff;"
+                           class="inline-block hover:opacity-90 px-5 py-2.5 rounded text-sm font-semibold">
                             Découvrir tous les membres de l'équipe →
                         </a>
                     </div>

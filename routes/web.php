@@ -66,7 +66,7 @@ Route::get('/rapports-environnementaux', [FrontController::class, 'rapports'])->
 Route::get('/rapports-environnementaux/{rapport}/telecharger', [FrontController::class, 'telechargerRapport'])->name('front.rapports.download');
 Route::get('/contact', [FrontController::class, 'contact'])->name('front.contact');
 Route::post('/contact', [FrontController::class, 'storeContact'])->name('front.contact.store');
-
+Route::get('/partenaires', [FrontController::class, 'partenaires'])->name('front.partenaires');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
