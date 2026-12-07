@@ -3,10 +3,13 @@
 @section('title', 'Nos sites — VEM')
 
 @section('content')
-    <div class="bg-purple-900 text-white py-12">
+    <div style="background-color: var(--corail-900);" class="text-white py-12 border-b border-orange-950/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span style="background-color: var(--corail-saumon);" class="inline-block text-stone-950 text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded mb-2">
+                Implantations VEM
+            </span>
             <h1 class="text-3xl font-bold">Nos sites d'implantation</h1>
-            <p class="text-purple-200 text-sm mt-2">
+            <p style="color: var(--corail-saumon-clair);" class="text-sm mt-2 max-w-2xl">
                 VEM s'appuie sur trois sites opérationnels entre la Drôme et l'Isère pour piloter l'ensemble de sa chaîne de valeur.
             </p>
         </div>
@@ -23,9 +26,9 @@
                     };
                 @endphp
 
-                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
+                <div style="border-color: var(--corail-bord);" class="bg-white border rounded-lg overflow-hidden shadow-sm flex flex-col justify-between transition hover:shadow-md">
                     <div>
-                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                        <div class="aspect-video bg-orange-50 overflow-hidden">
                             <img src="{{ asset($imageSite) }}"
                                  alt="{{ $site->nom }}"
                                  class="w-full h-full object-cover">
@@ -33,7 +36,7 @@
 
                         <div class="p-6">
                             <div class="flex justify-between items-center mb-4">
-                                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-1 rounded capitalize">
+                                <span style="background-color: #ffedd5; color: var(--corail-800);" class="text-xs font-semibold px-2.5 py-1 rounded capitalize">
                                     {{ $site->type }}
                                 </span>
                                 <span class="text-xs text-gray-400">Site #{{ $site->id }}</span>
@@ -45,7 +48,8 @@
 
                     <div class="px-6 pb-6">
                         <a href="{{ route('front.sites.show', $site) }}"
-                           class="block text-center bg-purple-800 hover:bg-purple-900 text-white py-2 px-4 rounded text-sm font-medium">
+                           style="background-color: var(--corail-700);"
+                           class="block text-center hover:opacity-90 text-white py-2 px-4 rounded text-sm font-semibold transition">
                             Voir les détails du site
                         </a>
                     </div>
