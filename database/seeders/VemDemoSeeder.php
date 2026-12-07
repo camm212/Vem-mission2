@@ -6,6 +6,7 @@ use App\Models\Actualite;
 use App\Models\Article;
 use App\Models\Fournisseur;
 use App\Models\Page;
+use App\Models\RapportEnvironnemental;
 use App\Models\Site;
 use App\Models\Transporteur;
 use App\Models\TypeCapteur;
@@ -16,34 +17,59 @@ class VemDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Utilisateurs par rôle (mot de passe : "password")
+        // 1. Sites VEM
+        $siteValence = Site::firstOrCreate(
+            ['nom' => 'Siège social Valence'],
+            ['type' => 'siege', 'adresse' => 'Zone Artisanale, 26000 Valence']
+        );
+        $siteVercors = Site::firstOrCreate(
+            ['nom' => 'Site pilote Vercors'],
+            ['type' => 'extraction', 'adresse' => 'Massif du Vercors, 26420 La Chapelle-en-Vercors']
+        );
+        $siteGrenoble = Site::firstOrCreate(
+            ['nom' => 'Laboratoire UGA Grenoble'],
+            ['type' => 'laboratoire', 'adresse' => 'Domaine Universitaire, 38400 Saint-Martin-d\'Hères']
+        );
+
+        // 2. Utilisateurs officiels VEM par rôle (mot de passe : "password")
         $comptes = [
-            ['name' => 'Thomas Vidal', 'email' => 'admin@vem.fr', 'role' => 'Administrateur'],
-            ['name' => 'Jean-Baptiste Maurin', 'email' => 'direction@vem.fr', 'role' => 'Direction'],
-            ['name' => 'Lucien Perrier', 'email' => 'chef.site@vem.fr', 'role' => 'Chef de site'],
-            ['name' => 'Sophie Nguyen', 'email' => 'chef.service@vem.fr', 'role' => 'Chef de service'],
-            ['name' => 'Marc Operateur', 'email' => 'technicien@vem.fr', 'role' => 'Technicien'],
-            ['name' => 'Claire Logistique', 'email' => 'logistique@vem.fr', 'role' => 'Logistique'],
-            ['name' => 'Dr. Isabelle Morel', 'email' => 'chercheur@vem.fr', 'role' => 'Chercheur'],
-            ['name' => 'Partenaire UGA', 'email' => 'partenaire@uga.fr', 'role' => 'Partenaire'],
+            // Pôle Informatique & Sécurité (Siège Valence)
+            ['name' => 'Thomas Vidal', 'email' => 'admin@vem.fr', 'role' => 'Administrateur', 'site_id' => $siteValence->id],
+            ['name' => 'Fared Boukili', 'email' => 'f.boukili@vem.fr', 'role' => 'Technicien', 'site_id' => $siteValence->id],
+            ['name' => 'Manon Riousset', 'email' => 'm.riousset@vem.fr', 'role' => 'Technicien', 'site_id' => $siteValence->id],
+            ['name' => 'Julie Chan', 'email' => 'j.chan@vem.fr', 'role' => 'Technicien', 'site_id' => $siteValence->id],
+            ['name' => 'Adel Mandouri', 'email' => 'a.mandouri@vem.fr', 'role' => 'Technicien', 'site_id' => $siteValence->id],
+
+            // Pôle Direction & Administration (Siège Valence)
+            ['name' => 'Jean-Baptiste Maurin', 'email' => 'direction@vem.fr', 'role' => 'Direction', 'site_id' => $siteValence->id],
+            ['name' => 'Claire Dubois', 'email' => 'c.dubois@vem.fr', 'role' => 'Direction', 'site_id' => $siteValence->id],
+            ['name' => 'Lucas Martin', 'email' => 'l.martin@vem.fr', 'role' => 'Direction', 'site_id' => $siteValence->id],
+            ['name' => 'Marc Delaunay', 'email' => 'logistique@vem.fr', 'role' => 'Logistique', 'site_id' => $siteValence->id],
+
+            // Pôle Exploitation Minière (Site pilote Vercors)
+            ['name' => 'Lucien Perrier', 'email' => 'chef.site@vem.fr', 'role' => 'Chef de site', 'site_id' => $siteVercors->id],
+
+            // Pôle Données & Recherche (Laboratoire UGA Grenoble)
+            ['name' => 'Sophie Nguyen', 'email' => 'chef.service@vem.fr', 'role' => 'Chef de service', 'site_id' => $siteGrenoble->id],
+            ['name' => 'Dr. Isabelle Morel', 'email' => 'chercheur@vem.fr', 'role' => 'Chercheur', 'site_id' => $siteGrenoble->id],
+
+            // Externe (Partenaire UGA)
+            ['name' => 'Partenaire UGA', 'email' => 'partenaire@uga.fr', 'role' => 'Partenaire', 'site_id' => $siteGrenoble->id],
         ];
 
         foreach ($comptes as $c) {
-            $user = User::firstOrCreate(
+            $user = User::updateOrCreate(
                 ['email' => $c['email']],
                 [
                     'name' => $c['name'],
                     'password' => 'password',
+                    'site_id' => $c['site_id'],
+                    'actif' => true,
                     'email_verified_at' => now(),
                 ]
             );
             $user->syncRoles([$c['role']]);
         }
-
-        // 2. Sites VEM
-        Site::firstOrCreate(['nom' => 'Siège social Valence'], ['type' => 'siege', 'adresse' => 'Zone Artisanale, 26000 Valence']);
-        Site::firstOrCreate(['nom' => 'Site pilote Vercors'], ['type' => 'extraction', 'adresse' => 'Massif du Vercors, 26420 La Chapelle-en-Vercors']);
-        Site::firstOrCreate(['nom' => 'Laboratoire UGA Grenoble'], ['type' => 'laboratoire', 'adresse' => 'Domaine Universitaire, 38400 Saint-Martin-d\'Hères']);
 
         // 3. Types de capteurs
         TypeCapteur::firstOrCreate(['nom' => 'Vibrations'], ['unite' => 'Hz']);
@@ -65,21 +91,21 @@ class VemDemoSeeder extends Seeder
             ['slug' => 'presentation'],
             [
                 'titre' => 'Présentation de VEM',
-                'contenu' => "Fondée en 2024 à Valence, Vercorium Extraction & Modélisation (VEM) explore et valorise le vercorium, un minerai inédit découvert dans le massif du Vercors aux propriétés électrochimiques remarquables pour les batteries et alliages aéronautiques."
+                'contenu' => "Fondée en février 2024 à Valence par Jean-Baptiste Maurin, Dr. Isabelle Morel et Marc Delaunay, Vercorium Extraction & Modélisation (VEM) explore et valorise le vercorium, un minerai inédit découvert dans le massif du Vercors aux propriétés électrochimiques remarquables pour les batteries lithium-ion, les alliages aéronautiques et les semi-conducteurs."
             ]
         );
         Page::firstOrCreate(
             ['slug' => 'activites'],
             [
                 'titre' => 'Nos activités',
-                'contenu' => "VEM articule ses activités autour de trois pôles : l'extraction expérimentale responsable dans le Vercors, la logistique sécurisée des échantillons et la modélisation scientifique en partenariat avec l'Université Grenoble Alpes (UGA)."
+                'contenu' => "VEM articule ses activités autour de trois sites complémentaires : le siège administratif à Valence, le site pilote d'extraction et de forage instrumenté dans le massif du Vercors, et le laboratoire de modélisation scientifique en partenariat avec l'Université Grenoble Alpes (UGA)."
             ]
         );
         Page::firstOrCreate(
             ['slug' => 'equipe'],
             [
                 'titre' => 'Notre équipe',
-                'contenu' => "Dirigée par Jean-Baptiste Maurin, Dr. Isabelle Morel et Marc Delaunay, VEM réunit une trentaine de géologues, opérateurs de terrain, data scientists et ingénieurs."
+                'contenu' => "Dirigée par Jean-Baptiste Maurin, Dr. Isabelle Morel et Marc Delaunay, VEM réunit 28 collaborateurs répartis entre la direction, l'exploitation minière du Vercors, la recherche à Grenoble et le pôle informatique et sécurité."
             ]
         );
 
@@ -95,5 +121,15 @@ class VemDemoSeeder extends Seeder
                 ]
             );
         }
+
+        // 8. Rapports environnementaux périodiques de démonstration
+        RapportEnvironnemental::firstOrCreate(
+            ['titre' => 'Bilan hydrogéologique et vibratoire — Q3 2026'],
+            ['type' => 'trimestriel', 'periode' => 'Juillet - Septembre', 'annee' => 2026, 'fichier' => null]
+        );
+        RapportEnvironnemental::firstOrCreate(
+            ['titre' => 'Suivi environnemental site pilote Vercors — Novembre 2026'],
+            ['type' => 'mensuel', 'periode' => 'Novembre', 'annee' => 2026, 'fichier' => null]
+        );
     }
 }

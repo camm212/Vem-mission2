@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReleveForageController;
 use App\Http\Controllers\MouvementMineraiController;
+use App\Http\Controllers\FrontController;
 
 Route::middleware(['auth', 'permission:transports.view'])->group(function () {
     Route::get('/mouvements-minerai', [MouvementMineraiController::class, 'index'])
@@ -55,9 +56,17 @@ Route::middleware(['auth', 'role:Administrateur|Chef de service'])
         Route::resource('users', UserController::class);
     });
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [FrontController::class, 'home'])->name('front.home');
+Route::get('/nos-sites', [FrontController::class, 'sites'])->name('front.sites');
+Route::get('/nos-sites/{site}', [FrontController::class, 'showSite'])->name('front.sites.show');
+Route::get('/equipe', [FrontController::class, 'equipe'])->name('front.equipe');
+Route::get('/actualites', [FrontController::class, 'actualites'])->name('front.actualites');
+Route::get('/actualites/{actualite}', [FrontController::class, 'showActualite'])->name('front.actualites.show');
+Route::get('/rapports-environnementaux', [FrontController::class, 'rapports'])->name('front.rapports');
+Route::get('/rapports-environnementaux/{rapport}/telecharger', [FrontController::class, 'telechargerRapport'])->name('front.rapports.download');
+Route::get('/contact', [FrontController::class, 'contact'])->name('front.contact');
+Route::post('/contact', [FrontController::class, 'storeContact'])->name('front.contact.store');
+
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
