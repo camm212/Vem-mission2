@@ -28,32 +28,55 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-// Espace authentifié
+// Profil utilisateur
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Gestion avancée Stocks & Mouvements
-    Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
-    Route::post('/stocks/articles', [StockController::class, 'storeArticle'])->name('stocks.articles.store');
-    Route::post('/stocks/articles/{article}/mouvement', [StockController::class, 'enregistrerMouvement'])->name('stocks.mouvement');
-
-    // Gestion avancée Achats & Réception automatique
-    Route::get('/achats', [CommandeFournisseurController::class, 'index'])->name('achats.index');
-    Route::post('/achats', [CommandeFournisseurController::class, 'store'])->name('achats.store');
-    Route::patch('/achats/{commande}/valider', [CommandeFournisseurController::class, 'valider'])->name('achats.valider');
-    Route::patch('/achats/{commande}/receptionner', [CommandeFournisseurController::class, 'receptionner'])->name('achats.receptionner');
 });
 
 // Administration Utilisateurs & Habilitations
-Route::middleware(['auth', 'role:Administrateur|Chef de service'])
+Route::middleware(['auth', 'permission:users.view'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::resource('users', UserController::class)->except(['show', 'destroy']);
-        Route::patch('/users/{user}/toggle-actif', [UserController::class, 'toggleActif'])->name('users.toggle-actif');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+            Route::post('/users', [UserController::class, 'store'])->name('users.store');
+            Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+            Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::patch('/users/{user}/toggle-actif', [UserController::class, 'toggleActif'])->name('users.toggle-actif');
+        });
     });
+
+// Gestion avancée Stocks & Mouvements
+Route::middleware(['auth', 'permission:stocks.view'])->group(function () {
+    Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
+
+    Route::middleware('permission:stocks.manage')->group(function () {
+        Route::post('/stocks/articles', [StockController::class, 'storeArticle'])->name('stocks.articles.store');
+        Route::post('/stocks/articles/{article}/mouvement', [StockController::class, 'enregistrerMouvement'])->name('stocks.mouvement');
+    });
+});
+
+// Gestion avancée Achats & Réception automatique en stock
+Route::middleware(['auth', 'permission:achats.view'])->group(function () {
+    Route::get('/achats', [CommandeFournisseurController::class, 'index'])->name('achats.index');
+
+    Route::post('/achats', [CommandeFournisseurController::class, 'store'])
+        ->middleware('permission:achats.create')
+        ->name('achats.store');
+
+    Route::patch('/achats/{commande}/valider', [CommandeFournisseurController::class, 'valider'])
+        ->middleware('permission:achats.validate')
+        ->name('achats.valider');
+
+    Route::patch('/achats/{commande}/receptionner', [CommandeFournisseurController::class, 'receptionner'])
+        ->middleware('permission:achats.receive')
+        ->name('achats.receptionner');
+});
 
 // Forages & Capteurs
 Route::middleware(['auth', 'permission:releves.view'])->group(function () {
