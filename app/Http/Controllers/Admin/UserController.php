@@ -1,186 +1,135 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
+
+use App\Models\Site;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    /**
-     * Liste des utilisateurs.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with('roles')
-            ->latest()
-            ->paginate(10);
+        $query = User::with(['roles', 'site']);
 
-        return view('admin.users.index', compact('users'));
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$s}%")
+                ->orWhere('email', 'like', "%{$s}%")
+                ->orWhere('matricule', 'like', "%{$s}%"));
+        }
+
+        if ($request->filled('role')) {
+            $query->role($request->role);
+        }
+
+        if ($request->filled('site_id')) {
+            $query->where('site_id', $request->site_id);
+        }
+
+        $users = $query->orderBy('name')->paginate(12)->withQueryString();
+        $roles = Role::all();
+        $sites = Site::all();
+
+        $stats = [
+            'total' => User::count(),
+            'actifs' => User::where('actif', true)->count(),
+            'valideurs' => User::where('plafond_validation_achat', '>', 0)->count(),
+        ];
+
+        return view('users.index', compact('users', 'roles', 'sites', 'stats'));
     }
 
-    /**
-     * Formulaire de création.
-     */
     public function create()
     {
-        $roles = Role::where('guard_name', 'web')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.users.create', compact('roles'));
+        $roles = Role::all();
+        $sites = Site::all();
+        return view('users.create', compact('roles', 'sites'));
     }
 
-    /**
-     * Enregistrer un nouvel utilisateur.
-     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => [
-                'required',
-                Rule::exists('roles', 'name')
-                    ->where('guard_name', 'web'),
-            ],
+        $data = $request->validate([
+            'matricule' => 'required|string|max:30|unique:users,matricule',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'poste' => 'nullable|string|max:120',
+            'site_id' => 'nullable|exists:sites,id',
+            'plafond_validation_achat' => 'required|numeric|min:0',
+            'role' => 'required|exists:roles,name',
+            'actif' => 'boolean',
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
+            'matricule' => strtoupper($data['matricule']),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'poste' => $data['poste'] ?? null,
+            'site_id' => $data['site_id'] ?? null,
+            'plafond_validation_achat' => $data['plafond_validation_achat'],
+            'actif' => $request->boolean('actif', true),
         ]);
 
-        $user->assignRole($validated['role']);
+        $user->syncRoles([$data['role']]);
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Utilisateur créé avec succès.');
+        return redirect()->route('users.index')->with('success', "Collaborateur {$user->name} créé avec le rôle {$data['role']}.");
     }
 
-    /**
-     * Afficher un utilisateur.
-     */
-    public function show(string $id)
+    public function edit(User $user)
     {
-        $user = User::findOrFail($id);
-
-        return redirect()->route('admin.users.edit', $user);
+        $roles = Role::all();
+        $sites = Site::all();
+        return view('users.edit', compact('user', 'roles', 'sites'));
     }
 
-    /**
-     * Formulaire de modification.
-     */
-    public function edit(string $id)
+    public function update(Request $request, User $user)
     {
-        $user = User::with('roles')->findOrFail($id);
-
-        $roles = Role::where('guard_name', 'web')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.users.edit', compact('user', 'roles'));
-    }
-
-    /**
-     * Mettre à jour un utilisateur.
-     */
-    public function update(Request $request, string $id)
-    {
-        $user = User::findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role' => [
-                'required',
-                Rule::exists('roles', 'name')
-                    ->where('guard_name', 'web'),
-            ],
+        $data = $request->validate([
+            'matricule' => ['required', 'string', 'max:30', Rule::unique('users', 'matricule')->ignore($user->id)],
+            'name' => 'required|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'password' => 'nullable|string|min:8|confirmed',
+            'poste' => 'nullable|string|max:120',
+            'site_id' => 'nullable|exists:sites,id',
+            'plafond_validation_achat' => 'required|numeric|min:0',
+            'role' => 'required|exists:roles,name',
         ]);
 
-        // Empêcher un administrateur de retirer son propre rôle.
-        if (
-            $user->id === auth()->id()
-            && $validated['role'] !== 'Administrateur'
-        ) {
-            return back()
-                ->withErrors([
-                    'role' => 'Vous ne pouvez pas retirer votre propre rôle Administrateur.',
-                ])
-                ->withInput();
+        $payload = [
+            'matricule' => strtoupper($data['matricule']),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'poste' => $data['poste'] ?? null,
+            'site_id' => $data['site_id'] ?? null,
+            'plafond_validation_achat' => $data['plafond_validation_achat'],
+            'actif' => $request->boolean('actif'),
+        ];
+
+        if (!empty($data['password'])) {
+            $payload['password'] = Hash::make($data['password']);
         }
 
-        // Ne pas laisser le système sans administrateur.
-        if (
-            $user->hasRole('Administrateur')
-            && $validated['role'] !== 'Administrateur'
-            && User::role('Administrateur')->where('id', '!=', $user->id)->count() === 0
-        ) {
-            return back()
-                ->withErrors([
-                    'role' => 'Impossible de retirer le dernier administrateur.',
-                ])
-                ->withInput();
-        }
+        $user->update($payload);
+        $user->syncRoles([$data['role']]);
 
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-
-        if (!empty($validated['password'])) {
-            $user->password = $validated['password'];
-        }
-
-        $user->save();
-
-        $user->syncRoles([$validated['role']]);
-
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Utilisateur modifié avec succès.');
+        return redirect()->route('users.index')->with('success', "Profil de {$user->name} mis à jour.");
     }
 
-    /**
-     * Supprimer un utilisateur.
-     */
-    public function destroy(string $id)
+    public function toggleActif(User $user)
     {
-        $user = User::findOrFail($id);
-
-        // Empêcher la suppression de son propre compte.
         if ($user->id === auth()->id()) {
-            return back()->with(
-                'error',
-                'Vous ne pouvez pas supprimer votre propre compte.'
-            );
+            return back()->with('error', 'Vous ne pouvez pas désactiver votre propre compte.');
         }
 
-        // Protéger le dernier administrateur.
-        if (
-            $user->hasRole('Administrateur')
-            && User::role('Administrateur')->where('id', '!=', $user->id)->count() === 0
-        ) {
-            return back()->with(
-                'error',
-                'Impossible de supprimer le dernier administrateur.'
-            );
-        }
+        $user->update(['actif' => !$user->actif]);
+        $etat = $user->actif ? 'réactivé' : 'suspendu';
 
-        $user->delete();
-
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Utilisateur supprimé avec succès.');
+        return back()->with('success', "Le compte de {$user->name} a été {$etat}.");
     }
 }

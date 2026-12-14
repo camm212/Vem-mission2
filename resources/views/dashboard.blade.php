@@ -1,145 +1,79 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-            <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    Espace personnel — {{ $user->name }}
-                </h2>
-                <p class="text-sm text-gray-500">
-                    Profil : <span class="font-medium text-indigo-700">{{ $user->roles->first()?->name ?? 'Utilisateur' }}</span>
-                </p>
-            </div>
-            <span class="text-xs text-gray-400">
-                Vercorium Extraction & Modélisation (VEM)
-            </span>
-        </div>
-    </x-slot>
+    <div style="background-color: #fff7f5; color: #29150e;" class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-
-            {{-- Cartes KPIs selon permissions --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                @if(!is_null($stats['releves_count']))
-                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-indigo-500">
-                        <div class="text-xs uppercase text-gray-500 font-semibold">Relevés de forage</div>
-                        <div class="text-2xl font-bold text-gray-800 mt-1">{{ $stats['releves_count'] }}</div>
-                    </div>
-                @endif
-
-                @if(!is_null($stats['minerai_tonnes']))
-                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-emerald-500">
-                        <div class="text-xs uppercase text-gray-500 font-semibold">Minerai extrait</div>
-                        <div class="text-2xl font-bold text-gray-800 mt-1">{{ number_format($stats['minerai_tonnes'], 2, ',', ' ') }} t</div>
-                    </div>
-                @endif
-
-                @if(!is_null($stats['articles_alerte']))
-                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 {{ $stats['articles_alerte'] > 0 ? 'border-red-500' : 'border-green-500' }}">
-                        <div class="text-xs uppercase text-gray-500 font-semibold">Alertes stock bas</div>
-                        <div class="text-2xl font-bold {{ $stats['articles_alerte'] > 0 ? 'text-red-600' : 'text-gray-800' }} mt-1">
-                            {{ $stats['articles_alerte'] }} article(s)
-                        </div>
-                    </div>
-                @endif
-
-                @if(!is_null($stats['users_count']))
-                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-blue-500">
-                        <div class="text-xs uppercase text-gray-500 font-semibold">Utilisateurs actifs</div>
-                        <div class="text-2xl font-bold text-gray-800 mt-1">{{ $stats['users_count'] }}</div>
-                    </div>
-                @endif
-
-                @if(!is_null($stats['messages_non_lus']))
-                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-amber-500">
-                        <div class="text-xs uppercase text-gray-500 font-semibold">Messages non lus</div>
-                        <div class="text-2xl font-bold text-gray-800 mt-1">{{ $stats['messages_non_lus'] }}</div>
-                    </div>
-                @endif
-            </div>
-
-            {{-- Alertes stock bas (si autorisé et s'il y en a) --}}
-            @if($articlesEnAlerte->isNotEmpty())
-                <div class="bg-red-50 border border-red-200 rounded-lg p-5">
-                    <h3 class="text-sm font-bold text-red-800 uppercase mb-2">
-                        Attention — Articles sous le seuil d'alerte
-                    </h3>
-                    <ul class="divide-y divide-red-100 text-sm text-red-700">
-                        @foreach($articlesEnAlerte as $art)
-                            <li class="py-1.5 flex justify-between">
-                                <span><strong>{{ $art->reference }}</strong> — {{ $art->nom }}</span>
-                                <span>Stock : <strong>{{ $art->quantite }}</strong> (Seuil : {{ $art->seuil_alerte }})</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {{-- Derniers relevés de forage --}}
-                @can('releves.view')
-                    <div class="bg-white shadow-sm rounded-lg p-6">
-                        <h3 class="text-base font-semibold text-gray-800 mb-4">Derniers relevés de forage</h3>
-                        @forelse($derniersReleves as $rel)
-                            <div class="border-b last:border-0 py-2.5 flex justify-between text-sm">
-                                <div>
-                                    <span class="font-medium text-gray-800">{{ $rel->site->nom }}</span>
-                                    <span class="text-gray-500 text-xs block">Par {{ $rel->operateur->name }} — Profondeur : {{ $rel->profondeur }} m</span>
-                                </div>
-                                <span class="text-gray-400 text-xs">{{ $rel->date_releve->format('d/m/Y') }}</span>
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-500">Aucun relevé enregistré pour le moment.</p>
-                        @endforelse
-                    </div>
-                @endcan
-
-                {{-- Derniers mouvements de minerai --}}
-                @can('transports.view')
-                    <div class="bg-white shadow-sm rounded-lg p-6">
-                        <h3 class="text-base font-semibold text-gray-800 mb-4">Derniers mouvements de minerai</h3>
-                        @forelse($derniersMouvements as $mvt)
-                            <div class="border-b last:border-0 py-2.5 flex justify-between text-sm">
-                                <div>
-                                    <span class="font-medium capitalize text-gray-800">{{ $mvt->type }} ({{ $mvt->volume_tonnes }} t)</span>
-                                    <span class="text-gray-500 text-xs block">{{ $mvt->origine }} → {{ $mvt->destination ?? 'Stockage' }}</span>
-                                </div>
-                                <span class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700 self-center">
-                                    {{ $mvt->statut }}
-                                </span>
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-500">Aucun mouvement de minerai enregistré.</p>
-                        @endforelse
-                    </div>
-                @endcan
-
-                {{-- Actualités & Rapports (visible notamment pour Partenaire, Chercheur, Direction) --}}
-                <div class="bg-white shadow-sm rounded-lg p-6">
-                    <h3 class="text-base font-semibold text-gray-800 mb-4">Actualités internes & publications</h3>
-                    @forelse($dernieresActualites as $actu)
-                        <div class="border-b last:border-0 py-2.5">
-                            <div class="font-medium text-sm text-gray-800">{{ $actu->titre }}</div>
-                            <p class="text-xs text-gray-500 line-clamp-2 mt-0.5">{{ $actu->contenu }}</p>
-                        </div>
-                    @empty
-                        <p class="text-sm text-gray-500">Aucune actualité publiée.</p>
-                    @endforelse
+            <div style="background-color: #431407; border-color: #7c2d12;"
+                 class="text-white rounded-xl p-6 border shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span style="background-color: #ff7f6a; color: #431407;"
+                          class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded mb-2">
+                        Pilotage ERP Interne
+                    </span>
+                    <h1 class="text-2xl font-bold">Bonjour, {{ auth()->user()->name }}</h1>
+                    <p style="color: #ffb4a2;" class="text-sm mt-1">
+                        Vue synthétique des effectifs, de l'état des stocks et des commandes fournisseurs VEM.
+                    </p>
                 </div>
 
-                @can('rapports.view')
-                    <div class="bg-white shadow-sm rounded-lg p-6">
-                        <h3 class="text-base font-semibold text-gray-800 mb-4">Derniers rapports environnementaux</h3>
-                        @forelse($derniersRapports as $rap)
-                            <div class="border-b last:border-0 py-2.5 flex justify-between items-center text-sm">
-                                <span>{{ $rap->titre }} ({{ $rap->periode }} {{ $rap->annee }})</span>
-                                <span class="text-xs text-indigo-600 uppercase">{{ $rap->type }}</span>
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-500">Aucun rapport archivé.</p>
-                        @endforelse
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('stocks.index') }}"
+                       style="background-color: #ff7f6a; color: #431407;"
+                       class="px-4 py-2 rounded-lg text-sm font-bold hover:opacity-95">
+                        Gérer les stocks
+                    </a>
+                    <a href="{{ route('achats.index') }}"
+                       style="border-color: #ffb4a2;"
+                       class="border text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
+                        Suivi des achats
+                    </a>
+                </div>
+            </div>
+
+            @php
+                $articles = \App\Models\Article::all();
+                $nbAlertes = $articles->filter(fn ($a) => $a->quantite <= $a->seuil_alerte)->count();
+                $valeurStock = $articles->sum(fn ($a) => $a->quantite * (float) ($a->prix_unitaire_ht ?? 0));
+                $cmdEnAttente = \App\Models\CommandeFournisseur::where('statut', 'en_attente')->count();
+                $cmdEnCours = \App\Models\CommandeFournisseur::where('statut', 'commandee')->count();
+                $usersActifs = \App\Models\User::where('actif', true)->count();
+            @endphp
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <a href="{{ route('stocks.index', ['alerte_uniquement' => 1]) }}"
+                   style="border-color: #fed7aa;"
+                   class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition block">
+                    <div class="text-xs font-semibold uppercase text-gray-500">Alertes stock critique</div>
+                    <div class="text-3xl font-bold mt-2 {{ $nbAlertes > 0 ? 'text-red-600' : 'text-emerald-700' }}">
+                        {{ $nbAlertes }}
                     </div>
-                @endcan
+                    <div class="text-xs text-gray-500 mt-1">Sur {{ $articles->count() }} références suivies</div>
+                </a>
+
+                <a href="{{ route('stocks.index') }}"
+                   style="border-color: #fed7aa;"
+                   class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition block">
+                    <div class="text-xs font-semibold uppercase text-gray-500">Valorisation stock HT</div>
+                    <div style="color: #c2410c;" class="text-3xl font-bold mt-2">
+                        {{ number_format($valeurStock, 0, ',', ' ') }} €
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Inventaire cumulé des sites</div>
+                </a>
+
+                <a href="{{ route('achats.index') }}"
+                   style="border-color: #fed7aa;"
+                   class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition block">
+                    <div class="text-xs font-semibold uppercase text-gray-500">Commandes fournisseurs</div>
+                    <div style="color: #431407;" class="text-3xl font-bold mt-2">{{ $cmdEnAttente + $cmdEnCours }}</div>
+                    <div class="text-xs text-gray-500 mt-1">{{ $cmdEnAttente }} à valider • {{ $cmdEnCours }} à réceptionner</div>
+                </a>
+
+                <a href="{{ route('admin.users.index') }}"
+                   style="border-color: #fed7aa;"
+                   class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition block">
+                    <div class="text-xs font-semibold uppercase text-gray-500">Collaborateurs actifs</div>
+                    <div style="color: #7c2d12;" class="text-3xl font-bold mt-2">{{ $usersActifs }}</div>
+                    <div class="text-xs text-gray-500 mt-1">Accès habilités & rôles RBAC</div>
+                </a>
             </div>
 
         </div>

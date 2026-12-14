@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MouvementStock extends Model
 {
@@ -12,22 +11,24 @@ class MouvementStock extends Model
     protected $fillable = [
         'article_id',
         'user_id',
+        'commande_fournisseur_id',
         'type',
         'quantite',
         'motif',
     ];
 
-    protected $casts = [
-        'quantite' => 'integer',
-    ];
-
-    public function article(): BelongsTo
+    public function article()
     {
-        return $this->belongsTo(Article::class, 'article_id');
+        return $this->belongsTo(Article::class);
     }
 
-    public function utilisateur(): BelongsTo
+    public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
+    }
+
+    public function commande()
+    {
+        return $this->belongsTo(CommandeFournisseur::class, 'commande_fournisseur_id');
     }
 }

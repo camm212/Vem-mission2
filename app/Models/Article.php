@@ -3,37 +3,47 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Article extends Model
 {
-    protected $table = 'articles';
-
     protected $fillable = [
         'reference',
         'nom',
         'categorie',
+        'unite',
         'quantite',
         'seuil_alerte',
+        'prix_unitaire_ht',
+        'emplacement',
+        'site_id',
     ];
 
-    protected $casts = [
-        'quantite' => 'integer',
-        'seuil_alerte' => 'integer',
-    ];
-
-    public function mouvements(): HasMany
+    protected function casts(): array
     {
-        return $this->hasMany(MouvementStock::class, 'article_id');
+        return [
+            'quantite' => 'integer',
+            'seuil_alerte' => 'integer',
+            'prix_unitaire_ht' => 'decimal:2',
+        ];
     }
 
-    public function lignesCommande(): HasMany
+    public function site()
     {
-        return $this->hasMany(LigneCommande::class, 'article_id');
+        return $this->belongsTo(Site::class);
+    }
+
+    public function mouvements()
+    {
+        return $this->hasMany(MouvementStock::class)->latest();
     }
 
     public function estEnAlerte(): bool
     {
         return $this->quantite <= $this->seuil_alerte;
+    }
+
+    public function getValeurStockAttribute(): float
+    {
+        return round($this->quantite * (float) $this->prix_unitaire_ht, 2);
     }
 }

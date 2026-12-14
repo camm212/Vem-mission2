@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LigneCommande extends Model
 {
@@ -15,20 +14,13 @@ class LigneCommande extends Model
         'quantite',
     ];
 
-    protected $casts = [
-        'quantite' => 'integer',
-    ];
-
-    public function commande(): BelongsTo
+    public function commande()
     {
-        return $this->belongsTo(
-            CommandeFournisseur::class,
-            'commande_id'
-        );
+        return $this->belongsTo(CommandeFournisseur::class, 'commande_id');
     }
 
-    public function article(): BelongsTo
+    public function article()
     {
-        return $this->belongsTo(Article::class, 'article_id');
+        return $this->belongsTo(Article::class);
     }
 }
